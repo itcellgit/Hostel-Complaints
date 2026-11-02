@@ -186,6 +186,20 @@ model User {
   devices             Device[]
   notifications       Notification[]
   auditLogs           AuditLog[]
+  monthlyReports      MonthlyReportDelivery[]
+}
+
+// One row per monthly statistics email successfully sent to a Principal, so
+// the scheduler never sends the same month twice (e.g. after a restart).
+model MonthlyReportDelivery {
+  id     String   @id @default(cuid())
+  month  String   // "YYYY-MM" — the month the report covers
+  userId String
+  sentAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([month, userId])
 }
 
 // In-app notification shown in the web client's bell menu.

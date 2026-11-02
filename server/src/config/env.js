@@ -30,4 +30,14 @@ export const env = {
     pass: process.env.SMTP_PASS || '',
     from: process.env.MAIL_FROM || process.env.SMTP_USER || 'no-reply@localhost',
   },
+  // Previous month's complaint statistics, emailed to every active Principal
+  // on the 1st (needs SMTP). Hour is IST; CC is a comma-separated list.
+  monthlyReport: {
+    enabled: process.env.MONTHLY_REPORT_ENABLED !== 'false',
+    hourIst: Number(process.env.MONTHLY_REPORT_HOUR || 8),
+    cc: (process.env.MONTHLY_REPORT_CC || '')
+      .split(',')
+      .map((e) => e.trim())
+      .filter(Boolean),
+  },
 }

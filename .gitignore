@@ -34,3 +34,6 @@ lerna-debug.log*
 
 # Prisma
 server/prisma/dev.db
+
+# Monthly report previews (server/scripts/monthly-report.js --preview)
+server/report-preview/

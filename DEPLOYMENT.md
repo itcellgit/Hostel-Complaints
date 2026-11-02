@@ -314,3 +314,30 @@ cd ../client && npm ci && npm run build      # only if client/ changed
 
 Mobile: rebuild the APK only if `mobile/` changed **and** it's a native
 change or an API-URL change.
+
+---
+
+## 12. Monthly report to the Principal
+
+On the 1st of every month at 08:00 IST the API emails each active Principal
+last month's complaint statistics: summary figures, five charts, hostel and
+department tables, and an Excel sheet of every complaint raised that month.
+It is scoped like the Principal's dashboard (their college's hostels).
+
+- Needs SMTP in `server/.env`. Without it the scheduler doesn't start.
+- Runs inside the API process, so keep pm2 at **one instance**.
+- If the server is down on the 1st, it sends once it's back, up to the 7th.
+  Each send is recorded in the `MonthlyReportDelivery` table, so restarts
+  never send it twice.
+- Settings in `server/.env`:
+  `MONTHLY_REPORT_ENABLED` (default `true`), `MONTHLY_REPORT_HOUR` (IST,
+  default `8`), `MONTHLY_REPORT_CC` (comma-separated extra recipients).
+
+By hand, from `server/`:
+
+```bash
+npm run report:monthly -- --preview                  # writes report-preview/<month>/, sends nothing
+npm run report:monthly -- --to you@git.edu           # one test copy to you
+npm run report:monthly -- --send                     # send to Principals now
+npm run report:monthly -- --send --month 2026-10 --force   # resend a given month
+```
