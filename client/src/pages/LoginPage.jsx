@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import QRCode from 'qrcode'
 import { LogIn, ShieldCheck, KeyRound, Send, CheckCircle2, Smartphone, Download } from 'lucide-react'
 import { useAuth } from '../context/authContext.js'
 import * as authApi from '../api/auth.js'
@@ -10,36 +11,46 @@ import { Modal } from '../components/ui/Modal.jsx'
 import { homeFor } from '../lib/roles.js'
 import klsLogo from '../assets/kls-logo.jpg'
 import klsCampus from '../assets/kls-campus.jpg'
-import androidAppQr from '../assets/android-app-qr.png'
 
-// EAS build page the QR points to — also linked directly for students who
-// open the portal on their phone and so can't scan their own screen.
-const ANDROID_APP_URL =
-  'https://expo.dev/accounts/itcell/projects/kls-hostel-complaints/builds/7e061e9e-d41a-4fa5-9753-a635fd97efd3'
+// Permanent APK link served by our own API (server/src/routes/app.routes.js),
+// not an EAS build page — those expire after a few weeks. Also linked
+// directly for students who open the portal on their phone and so can't
+// scan their own screen.
+const ANDROID_APP_URL = `${window.location.origin}/api/app/android`
 
 function AndroidAppModal({ onClose }) {
+  const [qrSrc, setQrSrc] = useState('')
+
+  useEffect(() => {
+    QRCode.toDataURL(ANDROID_APP_URL, { width: 448, margin: 1 })
+      .then(setQrSrc)
+      .catch(() => setQrSrc(''))
+  }, [])
+
   return (
     <Modal title="Get the Android app" onClose={onClose} footer={<Button variant="secondary" onClick={onClose}>Close</Button>}>
       <div className="flex flex-col items-center text-center">
         <p className="text-sm text-slate-600 dark:text-slate-300">
           Scan this QR code with your phone's camera to download the KLS Hostel Complaints app.
         </p>
-        <img
-          src={androidAppQr}
-          alt="QR code to download the Android app"
-          className="mt-4 h-56 w-56 rounded-lg border border-slate-200 bg-white p-2"
-        />
+        {qrSrc ? (
+          <img
+            src={qrSrc}
+            alt="QR code to download the Android app"
+            className="mt-4 h-56 w-56 rounded-lg border border-slate-200 bg-white p-2"
+          />
+        ) : (
+          <div className="mt-4 h-56 w-56 rounded-lg border border-slate-200 bg-white" aria-hidden="true" />
+        )}
         <a
           href={ANDROID_APP_URL}
-          target="_blank"
-          rel="noopener noreferrer"
           className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300"
         >
           <Download className="h-4 w-4" strokeWidth={2.25} />
           On your phone already? Tap here to download
         </a>
         <ol className="mt-4 w-full list-decimal space-y-1 rounded-lg bg-slate-50 py-3 pl-8 pr-4 text-left text-xs text-slate-600 dark:bg-slate-800/60 dark:text-slate-300">
-          <li>Open the link and tap <span className="font-medium">Install</span> to download the APK.</li>
+          <li>Open the link to download the APK, then open the downloaded file.</li>
           <li>If asked, allow your browser to <span className="font-medium">install unknown apps</span>.</li>
           <li>Open the app and sign in with your USN and portal password.</li>
         </ol>

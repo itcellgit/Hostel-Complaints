@@ -11,6 +11,7 @@ import { hostelResidentRuleRouter } from './hostelResidentRule.routes.js'
 import { deviceRouter } from './device.routes.js'
 import { auditLogRouter } from './auditLog.routes.js'
 import { notificationRouter } from './notification.routes.js'
+import { appRouter } from './app.routes.js'
 
 export const router = Router()
 
@@ -29,3 +30,4 @@ router.use('/hostel-resident-rules', hostelResidentRuleRouter)
 router.use('/devices', deviceRouter)
 router.use('/audit-logs', auditLogRouter)
 router.use('/notifications', notificationRouter)
+router.use('/app', appRouter)

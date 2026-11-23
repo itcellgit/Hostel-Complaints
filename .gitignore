@@ -37,3 +37,6 @@ server/prisma/dev.db
 
 # Monthly report previews (server/scripts/monthly-report.js --preview)
 server/report-preview/
+
+# Android APK served at /api/app/android (server/scripts/update-android-apk.js)
+server/downloads/

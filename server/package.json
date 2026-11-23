@@ -12,7 +12,8 @@
     "prisma:studio": "prisma studio",
     "seed": "node prisma/seed.js",
     "create-cell-users": "node scripts/create-cell-users.js",
-    "report:monthly": "node scripts/monthly-report.js"
+    "report:monthly": "node scripts/monthly-report.js",
+    "app:update-apk": "node scripts/update-android-apk.js"
   },
   "dependencies": {
     "@prisma/client": "^6.2.1",

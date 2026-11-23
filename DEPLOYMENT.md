@@ -259,8 +259,21 @@ eas build --platform android --profile preview
 
 ## 8. Distribute the APK
 
-- **Direct**: host the `.apk` somewhere (even `https://hostel.git.edu/app/hostel.apk`
-  — drop it in `client/dist/app/`), users enable "Install unknown apps" and tap it.
+- **Direct (what the login page uses)**: the API serves the APK at a permanent
+  link, `https://<portal domain>/api/app/android`. The "Get Android app" button
+  on the login page shows a QR code for it. **Don't share EAS build links**:
+  EAS deletes build downloads after a few weeks. After each new build, as soon as
+  it finishes, copy its *Application Archive URL* (the `.apk` link on the build
+  page, or `eas build:list`) and run on the VPS:
+
+  ```bash
+  cd /var/www/Hostel-Complaints/server
+  npm run app:update-apk -- "https://expo.dev/artifacts/eas/....apk"
+  ```
+
+  It downloads to `server/downloads/` (not in git) and replaces the file only once
+  the download is complete. No restart needed, and the link and QR never change.
+  You only need a new APK for native changes; JS/UI changes go out as OTA updates.
 - **Play Store**: switch `eas.json` to the `production` profile
   (`buildType: "app-bundle"`), `eas build -p android --profile production`,
   then `eas submit -p android` with a Play Console account.
